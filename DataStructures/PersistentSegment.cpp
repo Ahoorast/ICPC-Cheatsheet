@@ -1,48 +1,61 @@
-// range add, range sum on [l, r); 0-based, every version stays usable
-// lz is never pushed down (push would copy nodes), queries add it on the way
-// M = 2n + q * (4log(n) + 1), about 15e6 for n = q = 2e5; point updates: 2n + q * (log(n) + 2)
-int n, cnt = 0, le[M], ri[M], root[N];
-ll a[N], sum[M], lz[M];
+// persistent + lazy, 0-based, [l, r). sample: range add, range sum
+// for another problem change only the lines marked (*), e.g.
+// add, max: val += x; merge = max; ID = -INF
+// assign, sum: val = x * (e - b); lz = x; NOLZ = INF
+// M: 2n + 8log(n) per upd + 4log(n) per get (real use is about 2/3)
+struct node { int le, ri; ll val, lz; } t[M];
+int n, cnt = 0, root[N];
+ll a[N];
+const ll NOLZ = 0; // (*) empty lazy
+const ll ID = 0; // (*) merge(ID, x) = x
 
-int build(int b, int e){ // not needed if a is all 0: use root[0] = 0
-	int id = ++cnt;
-	if(e - b == 1){
-		sum[id] = a[b];
-		return id;
-	}
+ll merge(ll x, ll y){
+	return x + y; // (*)
+}
+int apply(int id, int b, int e, ll x){ // changed copy of id
+	t[++cnt] = t[id];
+	t[cnt].val += x * (e - b); // (*)
+	t[cnt].lz += x; // (*) old lazy first, then x
+	return cnt;
+}
+void shift(int id, int b, int e){
+	// in place is safe: children are copied, id keeps its meaning
+	if(t[id].lz == NOLZ) return;
 	int m = (b + e) / 2;
-	le[id] = build(b, m);
-	ri[id] = build(m, e);
-	sum[id] = sum[le[id]] + sum[ri[id]];
+	t[id].le = apply(t[id].le, b, m, t[id].lz);
+	t[id].ri = apply(t[id].ri, m, e, t[id].lz);
+	t[id].lz = NOLZ;
+}
+int build(int b, int e){
+	int id = ++cnt, m = (b + e) / 2;
+	t[id] = {0, 0, a[b], NOLZ};
+	if(e - b == 1) return id;
+	t[id].le = build(b, m);
+	t[id].ri = build(m, e);
+	t[id].val = merge(t[t[id].le].val, t[t[id].ri].val);
 	return id;
 }
-
 int upd(int id, int b, int e, int l, int r, ll x){
 	if(e <= l || r <= b) return id;
-	int t = ++cnt;
-	le[t] = le[id], ri[t] = ri[id], lz[t] = lz[id];
-	sum[t] = sum[id] + x * (min(e, r) - max(b, l));
-	if(l <= b && e <= r){
-		lz[t] += x;
-		return t;
-	}
-	int m = (b + e) / 2;
-	le[t] = upd(le[id], b, m, l, r, x);
-	ri[t] = upd(ri[id], m, e, l, r, x);
-	return t;
+	if(l <= b && e <= r) return apply(id, b, e, x);
+	shift(id, b, e);
+	int c = ++cnt, m = (b + e) / 2;
+	t[c].lz = NOLZ;
+	t[c].le = upd(t[id].le, b, m, l, r, x);
+	t[c].ri = upd(t[id].ri, m, e, l, r, x);
+	t[c].val = merge(t[t[c].le].val, t[t[c].ri].val);
+	return c;
 }
-
 ll get(int id, int b, int e, int l, int r){
-	if(e <= l || r <= b) return 0;
-	if(l <= b && e <= r) return sum[id];
+	if(e <= l || r <= b) return ID;
+	if(l <= b && e <= r) return t[id].val;
+	shift(id, b, e);
 	int m = (b + e) / 2;
-	return lz[id] * (min(e, r) - max(b, l))
-		+ get(le[id], b, m, l, r) + get(ri[id], m, e, l, r);
+	return merge(get(t[id].le, b, m, l, r), get(t[id].ri, m, e, l, r));
 }
-
 int main(){
 	root[0] = build(0, n);
-	for(int i = 1; i <= q; i++) // a[l..r) += x
+	for(int i = 1; i <= q; i++)
 		root[i] = upd(root[i - 1], 0, n, l, r, x);
 	get(root[version], 0, n, l, r);
 }
