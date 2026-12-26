@@ -2,7 +2,7 @@
 // for another problem change only the lines marked (*), e.g.
 // add, max: val += x; merge = max; ID = -INF
 // assign, sum: val = x * (e - b); lz = x; NOLZ = INF
-// M: 2n + 8log(n) per upd + 4log(n) per get (real use is about 2/3)
+// M: 2n + 8log(n) per upd + 4log(n) per get or put (real use is about 2/3)
 struct node { int le, ri; ll val, lz; } t[M];
 int n, cnt = 0, root[N];
 ll a[N];
@@ -46,6 +46,16 @@ int upd(int id, int b, int e, int l, int r, ll x){
 	t[c].val = merge(t[t[c].le].val, t[t[c].ri].val);
 	return c;
 }
+int put(int id, int b, int e, int p, ll x){ // a[p] = x
+	int c = ++cnt, m = (b + e) / 2;
+	t[c] = {0, 0, x, NOLZ};
+	if(e - b == 1) return c;
+	shift(id, b, e);
+	t[c].le = p < m ? put(t[id].le, b, m, p, x) : t[id].le;
+	t[c].ri = p < m ? t[id].ri : put(t[id].ri, m, e, p, x);
+	t[c].val = merge(t[t[c].le].val, t[t[c].ri].val);
+	return c;
+}
 ll get(int id, int b, int e, int l, int r){
 	if(e <= l || r <= b) return ID;
 	if(l <= b && e <= r) return t[id].val;
@@ -57,5 +67,6 @@ int main(){
 	root[0] = build(0, n);
 	for(int i = 1; i <= q; i++)
 		root[i] = upd(root[i - 1], 0, n, l, r, x);
+	root[i] = put(root[i - 1], 0, n, p, x); // a[p] = x
 	get(root[version], 0, n, l, r);
 }
