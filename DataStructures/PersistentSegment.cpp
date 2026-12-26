@@ -1,72 +1,89 @@
-// persistent + lazy, 0-based, [l, r). sample: range add, range sum
-// for another problem change only the lines marked (*), e.g.
+// persistent + lazy, 0-based, half-open. sample: range add, sum
+// id = node, [l, r) = its range, [s, e) = asked range, x = value
+// for another problem change only the lines marked (*):
 // add, max: val += x; merge = max; ID = -INF
-// assign, sum: val = x * (e - b); lz = x; NOLZ = INF
+// assign, sum: val = x * len; lz = x; NOLZ = INF
 // M: 2n + 8log(n) per upd + 4log(n) per get or put (real use is about 2/3)
-struct node { int le, ri; ll val, lz; } t[M];
-int n, cnt = 0, root[N];
-ll a[N];
 const ll NOLZ = 0; // (*) empty lazy
 const ll ID = 0; // (*) merge(ID, x) = x
+struct node {
+	int le, ri, len;
+	ll val, lz;
+	void apply(ll x){
+		val += x * len; // (*)
+		lz += x; // (*) old lazy first, then x
+	}
+} t[M];
+int n, cnt = 0, root[N];
+ll a[N];
 
 ll merge(ll x, ll y){
 	return x + y; // (*)
 }
-int apply(int id, int b, int e, ll x){ // changed copy of id
+void pull(int id){
+	t[id].val = merge(t[t[id].le].val, t[t[id].ri].val);
+}
+int copy(int id){
 	t[++cnt] = t[id];
-	t[cnt].val += x * (e - b); // (*)
-	t[cnt].lz += x; // (*) old lazy first, then x
 	return cnt;
 }
-void shift(int id, int b, int e){
+void shift(int id){
 	// in place is safe: children are copied, id keeps its meaning
 	if(t[id].lz == NOLZ) return;
-	int m = (b + e) / 2;
-	t[id].le = apply(t[id].le, b, m, t[id].lz);
-	t[id].ri = apply(t[id].ri, m, e, t[id].lz);
+	t[id].le = copy(t[id].le);
+	t[id].ri = copy(t[id].ri);
+	t[t[id].le].apply(t[id].lz);
+	t[t[id].ri].apply(t[id].lz);
 	t[id].lz = NOLZ;
 }
-int build(int b, int e){
-	int id = ++cnt, m = (b + e) / 2;
-	t[id] = {0, 0, a[b], NOLZ};
-	if(e - b == 1) return id;
-	t[id].le = build(b, m);
-	t[id].ri = build(m, e);
-	t[id].val = merge(t[t[id].le].val, t[t[id].ri].val);
+int build(int l, int r){
+	int id = ++cnt, m = (l + r) / 2;
+	t[id] = {0, 0, r - l, a[l], NOLZ};
+	if(r - l == 1) return id;
+	t[id].le = build(l, m);
+	t[id].ri = build(m, r);
+	pull(id);
 	return id;
 }
-int upd(int id, int b, int e, int l, int r, ll x){
-	if(e <= l || r <= b) return id;
-	if(l <= b && e <= r) return apply(id, b, e, x);
-	shift(id, b, e);
-	int c = ++cnt, m = (b + e) / 2;
-	t[c].lz = NOLZ;
-	t[c].le = upd(t[id].le, b, m, l, r, x);
-	t[c].ri = upd(t[id].ri, m, e, l, r, x);
-	t[c].val = merge(t[t[c].le].val, t[t[c].ri].val);
-	return c;
+int upd(int id, int l, int r, int s, int e, ll x){
+	if(r <= s || e <= l) return id;
+	if(s <= l && r <= e){
+		id = copy(id);
+		t[id].apply(x);
+		return id;
+	}
+	shift(id);
+	id = copy(id);
+	int m = (l + r) / 2;
+	t[id].le = upd(t[id].le, l, m, s, e, x);
+	t[id].ri = upd(t[id].ri, m, r, s, e, x);
+	pull(id);
+	return id;
 }
-int put(int id, int b, int e, int p, ll x){ // a[p] = x
-	int c = ++cnt, m = (b + e) / 2;
-	t[c] = {0, 0, x, NOLZ};
-	if(e - b == 1) return c;
-	shift(id, b, e);
-	t[c].le = p < m ? put(t[id].le, b, m, p, x) : t[id].le;
-	t[c].ri = p < m ? t[id].ri : put(t[id].ri, m, e, p, x);
-	t[c].val = merge(t[t[c].le].val, t[t[c].ri].val);
-	return c;
+int put(int id, int l, int r, int p, ll x){ // a[p] = x
+	if(r - l == 1){
+		id = copy(id);
+		t[id].val = x;
+		return id;
+	}
+	shift(id);
+	id = copy(id);
+	int m = (l + r) / 2;
+	if(p < m) t[id].le = put(t[id].le, l, m, p, x);
+	else t[id].ri = put(t[id].ri, m, r, p, x);
+	pull(id);
+	return id;
 }
-ll get(int id, int b, int e, int l, int r){
-	if(e <= l || r <= b) return ID;
-	if(l <= b && e <= r) return t[id].val;
-	shift(id, b, e);
-	int m = (b + e) / 2;
-	return merge(get(t[id].le, b, m, l, r), get(t[id].ri, m, e, l, r));
+ll get(int id, int l, int r, int s, int e){
+	if(r <= s || e <= l) return ID;
+	if(s <= l && r <= e) return t[id].val;
+	shift(id);
+	int m = (l + r) / 2;
+	return merge(get(t[id].le, l, m, s, e), get(t[id].ri, m, r, s, e));
 }
 int main(){
 	root[0] = build(0, n);
-	for(int i = 1; i <= q; i++)
-		root[i] = upd(root[i - 1], 0, n, l, r, x);
+	root[i] = upd(root[i - 1], 0, n, s, e, x); // a[s..e) += x
 	root[i] = put(root[i - 1], 0, n, p, x); // a[p] = x
-	get(root[version], 0, n, l, r);
+	get(root[version], 0, n, s, e);
 }
