@@ -1,15 +1,16 @@
 // discrete-logarithm, finding y for equation k = x^y % mod
 int discrete_logarithm(int x, int mod, int k) {
   if (mod == 1) return 0;
-  int s = 1, g;
+  int s = 1, g, d = 1;
   for (int i = 0; i < 64; ++i) {
     if (s == k) return i;
     s = (1ll * s * x) % mod;
   }
   while ((g = gcd(x, mod)) != 1) {
-    if (k % g) return -1;
     mod /= g;
+    d *= g;
   }
+  if (k % d) return -1;
   static unordered_map<int, int> M; M.clear();
   int q = int(sqrt(double(euler(mod)))) + 1; // mod-1 is also okay
   for (int i = 0, b = 1; i < q; ++i) {
@@ -17,7 +18,7 @@ int discrete_logarithm(int x, int mod, int k) {
     b = (1ll * b * x) % mod;
   }
   int p = fpow(x, q, mod);
-  for (int i = 0, b = 1; i <= q; ++i) {
+  for (int i = 0, b = 1; i <= q + 64; ++i) {
     int v = (1ll * k * inverse(b, mod)) % mod;
     if (M.find(v) != M.end()) {
       int y = i * q + M[v];
