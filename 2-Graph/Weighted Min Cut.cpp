@@ -43,7 +43,7 @@ int minCut( int n )
             if( i == n - 1 )
             {
                 // remember the cut weight
-                best <?= w[zj];
+                best = min(best, w[zj]);
 
                 // merge prev and v[zj]
                 for( int j = 0; j < n; j++ )
