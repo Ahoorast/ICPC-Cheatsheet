@@ -1,5 +1,5 @@
 //minimum cyclic shift using O(nlogn) suffix array
-const int M=2e5+137,ML=18;
+const int M=2e5+137,ML=19; // 2^(ML-1) >= n
 int n,lev,rnk[ML][M],ord[M];
 
 bool cmp(int x, int y){
