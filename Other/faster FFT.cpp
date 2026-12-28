@@ -1,68 +1,45 @@
 const double PI = acos(-1);
-#define base complex<double>  
-int lg_n;
-int rev [maxn * 20];
-vector<base> polies[maxn];
-int reverse(int num ,int lll) {
-    return rev[num];
-}
- 
-void fft(vector<base> & a, bool invert) {
+typedef complex<double> base;
+
+void fft(vector<base> &a, bool invert) { // size is a power of 2
     int n = a.size();
-   
- 
-    for (int i = 0; i < n; i++) {
-        if (i < reverse(i, lg_n))
-            swap(a[i], a[reverse(i, lg_n)]);
+    for (int i = 1, j = 0; i < n; i++) {
+        int bit = n >> 1;
+        for (; j & bit; bit >>= 1)
+            j ^= bit;
+        j ^= bit;
+        if (i < j)
+            swap(a[i], a[j]);
     }
- 
-    for (int len = 2; len <= n; len <<= 1) {
-        double ang = 2 * PI / len * (invert ? -1 : 1);
-        base wlen(cos(ang), sin(ang));
-        for (int i = 0; i < n; i += len) {
-            base w(1);
+    // w *= wlen would lose precision
+    vector<base> w(n / 2);
+    for (int i = 0; i < n / 2; i++)
+        w[i] = polar(1.0, 2 * PI * i / n * (invert ? -1 : 1));
+    for (int len = 2; len <= n; len <<= 1)
+        for (int i = 0; i < n; i += len)
             for (int j = 0; j < len / 2; j++) {
-                base u = a[i+j], v = a[i+j+len/2] * w;
-                a[i+j] = u + v;
-                a[i+j+len/2] = u - v;
-                w *= wlen;
+                base u = a[i + j], v = a[i + j + len / 2] * w[n / len * j];
+                a[i + j] = u + v;
+                a[i + j + len / 2] = u - v;
             }
-        }
-    }
- 
-    if (invert) {
-        for (base & x : a)
+    if (invert)
+        for (base &x : a)
             x /= n;
-    }
 }
- 
 
-void multiply (int u , int v){  
-	int n = 1;
-    while (n < max(L(a) , L(b))) {
-    	n <<= 1;  
-    }
-    n <<= 1;
-    lg_n = 0;
-    while ((1 << lg_n) < n)
-        lg_n++;
- 
-    for (int i=0; i<n; ++i) {
-		rev[i] = 0;
-		for (int j=0; j<lg_n; ++j)
-			if (i & (1<<j))
-				rev[i] |= 1<<(lg_n-1-j);
-	}
-	a.resize(n);
-	b.resize(n);
-    fft(a, false), fft(b, false);  
-    for(int i=0; i<n; i++){
-    	a[i] *= b[i];  
-    }
-    fft (a, true);  
-    res.resize (n);  
-
-    for(i=0; i<n; i++) {
-    	res[i] = round(a[i].real());
-    } 
+// exact while n * max(a) * max(b) is below about 1e15
+vector<ll> multiply(const vector<int> &a, const vector<int> &b) {
+    vector<base> fa(a.begin(), a.end()), fb(b.begin(), b.end());
+    int n = 1;
+    while (n < (int)(a.size() + b.size()))
+        n <<= 1;
+    fa.resize(n), fb.resize(n);
+    fft(fa, false), fft(fb, false);
+    for (int i = 0; i < n; i++)
+        fa[i] *= fb[i];
+    fft(fa, true);
+    vector<ll> res(n);
+    for (int i = 0; i < n; i++)
+        res[i] = llround(fa[i].real());
+    return res;
 }
