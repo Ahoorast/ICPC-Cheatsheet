@@ -5,15 +5,17 @@ struct PT {
  double x, y;
  PT(double a=0, double b=0) {x=a, y=b;}
  PT (const PT &p) : x(p.x), y(p.y){}
- PT operator- (const PT &p){ return PT(x-p.x,y-p.y); }
- PT operator+ (const PT &p){ return PT(x+p.x,y+p.y); }
- PT operator* (double c){ return PT(x*c,y*c); }
- PT operator/ (double c){ return PT(x/c,y/c); }
+ PT operator- (const PT &p) const{ return PT(x-p.x,y-p.y); }
+ PT operator+ (const PT &p) const{ return PT(x+p.x,y+p.y); }
+ PT operator* (double c) const{ return PT(x*c,y*c); }
+ PT operator/ (double c) const{ return PT(x/c,y/c); }
  void operator += (const PT &p) { *this = *this + p; }
- double operator* (const PT &p) { return x * p.x + y * p.y; }
- double operator^ (const PT &p) { return x*p.y-y*p.x; }
- bool operator== (const PT &p) { return x==p.x && y==p.y; }
- bool operator!= (const PT &p) {return !(*this==p); }
+ double operator* (const PT &p) const { return x * p.x + y * p.y; }
+ double operator^ (const PT &p) const { return x*p.y-y*p.x; }
+ bool operator== (const PT &p) const { return x==p.x && y==p.y; }
+ bool operator!= (const PT &p) const {return !(*this==p); }
+ bool operator< (const PT &p) const { return x<p.x || (x==p.x && y<p.y); }
+ bool operator> (const PT &p) const { return p<*this; }
  double cast() { return x+y; }
 };
 
