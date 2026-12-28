@@ -14,6 +14,7 @@ void solve(int v) {
 	int n = sz[v];
 	while (2 * sz[mx[v]] > n)
 		v = mx[v];
+	mark[v] = true; // v is the centroid
 	for (auto u: adj[v])
 		if (!mark[u])
 			solve(u);

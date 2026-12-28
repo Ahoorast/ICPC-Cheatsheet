@@ -1,8 +1,6 @@
 /* Returns the number of positive divisors of n.
  * Complexity: about O(sqrt(n)).
- * REQUIRES: factor()
- * REQUIRES: sqrt() must work on Int.
- * REQUIRES: the constructor Int::Int( double ).
+ * REQUIRES: factor() from Euler Totient Function
  **/
 template< class Int >
 Int divisors( Int n ) {

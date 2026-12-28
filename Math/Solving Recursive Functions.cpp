@@ -36,7 +36,7 @@ ll solve() {
     }  
     ll N;  
     cin >> N;  
-    if (N == 1) return 1;  
+    if (N == 1) return F1[1];  
     T = pow(T, N-1);  
     ll res = 0;  
     REP(i, K)  

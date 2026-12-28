@@ -1,3 +1,10 @@
+double cross(PT a, PT b) { return a^b; }
+double dot(PT a, PT b) { return a*b; }
+// line ab with line cd, must not be parallel
+PT ComputeLineIntersection (PT a, PT b, PT c, PT d){
+  b=b-a, d=d-c;
+  return a + b*(cross(c-a,d)/cross(b,d));
+}
 // compute distance between point (x,y,z) and plane ax+by+cz=d
 double DistancePointPlane (double x, double y, double z,
                            double a, double b, double c, double d){
@@ -13,6 +20,8 @@ bool LinesCollinear (PT a, PT b, PT c, PT d){
 // determine if line segment from a to b intersects with
 // line segment from c to d
 bool SegmentsIntersect (PT a, PT b, PT c, PT d){
+  if (max(a.x,b.x) < min(c.x,d.x) || max(c.x,d.x) < min(a.x,b.x)) return false;
+  if (max(a.y,b.y) < min(c.y,d.y) || max(c.y,d.y) < min(a.y,b.y)) return false;
   if (cross(d-a,b-a) * cross(c-a,b-a) > 0) return false;
   if (cross(a-c,d-c) * cross(b-c,d-c) > 0) return false;
   return true;
@@ -48,7 +57,7 @@ bool PointInPolygon (const vector<PT> &p, PT q){
 // determine if point is on the boundary of a polygon
 bool PointOnPolygon (const vector<PT> &p, PT q){
   for (int i = 0; i < p.size(); i++)
-    if (dist2(ProjectPointSegment (p[i], p[(i+1)%p.size()], q), q) < EPS)
+    if (distSegment(q, LN(p[i], p[(i+1)%p.size()])) < EPS)
       return true;
   return false;
 }
@@ -71,7 +80,7 @@ vector<PT> CircleLineIntersection (PT a, PT b, PT c, double r){
 // with circle centered at b with radius R
 vector<PT> CircleCircleIntersection (PT a, PT b, double r, double R){
   vector<PT> ret;
-  double d = sqrt(dist2(a,b));
+  double d = dist(a,b);
   if (d > r+R || d+min(r,R) < max(r,R)) return ret;
   double x = (d*d-R*R+r*r)/(2*d);
   double y = sqrt(r*r-x*x);
