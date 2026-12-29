@@ -71,6 +71,7 @@ struct Dinic {
     }
  
     long long flow() {
+        if (s == t) return 0;
         long long f = 0;
         while (true) {
             fill(level.begin(), level.end(), -1);
