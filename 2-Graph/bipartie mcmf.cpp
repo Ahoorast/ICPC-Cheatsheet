@@ -1,5 +1,6 @@
 struct edge { int to, cap, cost, rev; };
 vector<edge> g[maxn];
+const ll inf = 1e18;
 ll n, h[maxn], dst[maxn], prevv[maxn], preve[maxn];
 void add_edge(int f, int t, int cap, int cost) {
 	g[f].push_back({t, cap, cost, (int)g[t].size()});
@@ -20,7 +21,7 @@ pair<int, ll> mcmf(int s, int t, int maxFlow) {
 					h[e.to] = h[v] + e.cost, changed = true;
 	}
 	while (f < maxFlow) {
-		priority_queue<pii, vector<pii>, greater<pii>> que;
+		priority_queue<pair<ll, int>, vector<pair<ll, int>>, greater<pair<ll, int>>> que;
 		fill(dst, dst + n, inf);
 		dst[s] = 0;
 		que.push({0, s});
@@ -30,7 +31,7 @@ pair<int, ll> mcmf(int s, int t, int maxFlow) {
 			if (dst[v] < d) continue;
 			for (int i = 0; i < (int)g[v].size(); i++) {
 				edge &e = g[v][i];
-				int nd = d + e.cost + h[v] - h[e.to];
+				ll nd = d + e.cost + h[v] - h[e.to];
 				if (e.cap > 0 && dst[e.to] > nd) {
 					dst[e.to] = nd;
 					prevv[e.to] = v, preve[e.to] = i;

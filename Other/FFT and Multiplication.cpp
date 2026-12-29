@@ -1,3 +1,4 @@
+// shorter, but 2.5x slower and less precise than faster FFT
 #define base complex<double>  
 const double PI = acos(-1);
 void fft (vector<base> & a, bool invert){  
