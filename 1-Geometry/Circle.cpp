@@ -15,6 +15,7 @@ Circle circle3(PT a, PT b, PT c) {
   PT o = ComputeCircleCenter(a, b, c);
   return {o, dist(o, a)};
 }
+// expected O(n) thanks to the shuffle, O(n^3) without it
 Circle minEnclosingCircle(vector<PT> p) {
   if (p.empty()) return {{0, 0}, 0};
   shuffle(p.begin(), p.end(), mt19937(712367821));
