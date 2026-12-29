@@ -1,3 +1,20 @@
+DILWORTH THEOREM
+Let S be a finite partially ordered set. The size of a maximal antichain equals the size of a minimal chain cover of S. This is called the Dilworth’s theorem.
+
+The width of a finite partially ordered set S is the maximum size of an antichain in S. In other words, the width of a finite partially ordered set S is the minimum number of chains needed to cover S, i.e. the minimum number of chains such that any element of S is in at least one of the chains.
+
+Definition of chain : A chain in a partially ordered set is a subset of elements which are all comparable to each other.
+Definition of antichain : An antichain is a subset of elements, no two of which are comparable to each other.
+
+GALLAI THEOREM
+a(G) := max{|C| | C is a stable set},
+b(G) := min{|W| | W is a vertex cover},
+c(G) := max{|M| | M is a matching},
+d(G) := min{|F| | F is an edge cover}.
+Gallai’s theorem: If G = (V, E) is a graph without isolated vertices, then
+a(G) + b(G) = |V| = c(G) + d(G).
+
+KONIG THEOREM
 König theorem can be proven in a way that provides additional useful information beyond just its truth: the proof provides a way of constructing a minimum vertex cover from a maximum matching. Let {G=(V,E)} be a bipartite graph, and let the vertex set { V}  be partitioned into left set { L} and right set { R}. Suppose that { M} is a maximum matching for { G}. No vertex in a vertex cover can cover more than one edge of { M} (because the edge half-overlap would prevent { M} from being a matching in the first place), so if a vertex cover with { |M|} vertices can be constructed, it must be a minimum cover.
 To construct such a cover, let { U} be the set of unmatched vertices in { L} (possibly empty), and let { Z} be the set of vertices that are either in { U} or are connected to { U} by alternating paths (paths that alternate between edges that are in the matching and edges that are not in the matching). Let
 { K=(L - Z) Union (R Intersect Z).}

@@ -24,7 +24,12 @@ struct CHT {
         V.clear();
     }
  
+    // min: slopes decreasing, add O(1) amortized, get O(log n)
     void addLine(Line l) {
+        if (V.size() && V.back().k == l.k) {
+            if (V.back().b <= l.b) return;
+            V.pop_back();
+        }
         while (V.size() >= 2 && interLine(V[V.size() - 2], l) < interLine(V[V.size() - 2], V.back())) {
             V.pop_back();
         }
