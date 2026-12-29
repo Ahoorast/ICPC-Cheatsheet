@@ -1,4 +1,6 @@
 //From "You Know Izad?" team cheat sheet
+// O(n^2 m), 1-based, needs n <= m (else transpose a), ll for big costs
+// max cost: negate a
 vi u (n+1), v (m+1), p (m+1), way (m+1);  
 for (int i=1; i<=n; ++i) {  
     p[0] = i;  
