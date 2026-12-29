@@ -1,6 +1,6 @@
 struct edge { int to, cap, cost, rev; };
 vector<edge> g[maxn];
-int n, h[maxn], dst[maxn], prevv[maxn], preve[maxn];
+ll n, h[maxn], dst[maxn], prevv[maxn], preve[maxn];
 void add_edge(int f, int t, int cap, int cost) {
 	g[f].push_back({t, cap, cost, (int)g[t].size()});
 	g[t].push_back({f, 0, -cost, (int)g[f].size() - 1});
