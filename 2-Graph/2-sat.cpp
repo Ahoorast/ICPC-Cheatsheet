@@ -9,9 +9,9 @@ void add_clause(int v, int u, int x, int y) { // v == x or u == y
 
 void dfs(int v) {
 	vis[v] = true;
-	for (auto v: out[v]) {
-		if (!vis[v])
-			dfs(v);
+	for (auto u: out[v]) {
+		if (!vis[u])
+			dfs(u);
 	}
 	L.push_back(v);
 }
