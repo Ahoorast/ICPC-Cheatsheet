@@ -1,3 +1,4 @@
+// maximum matching in a general graph, O(n^3), 1-based
 int match[N], p[N], base[N], vis[N], bl[N], tim;
 vector<int> adj[N];
 bitset<N> used;
